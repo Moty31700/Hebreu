@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>עברית · Jeux Hébreu-Français</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="עברית">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#c9952a">
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@400;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --cream:#fdf8f0; --parchment:#ede8d8; --ink:#1a1408; --ink2:#4a3f28;
+  --gold:#c9952a; --blue:#1e5fa8; --blue2:#4a90d9; --green:#2e7d32;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Crimson Pro',Georgia,serif;
+  background:var(--cream);
+  min-height:100vh;
+  color:var(--ink);
+  overflow-x:hidden;
+  /* Safe area for iPhone notch / iPad */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse at 15% 10%,rgba(201,149,42,.09) 0%,transparent 55%),
+    radial-gradient(ellipse at 85% 90%,rgba(30,95,168,.07) 0%,transparent 55%);
+  pointer-events:none;z-index:0;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(180,160,100,.07) 28px,rgba(180,160,100,.07) 29px);
+  pointer-events:none;z-index:0;
+}
+
+.wrap{
+  position:relative;z-index:1;
+  max-width:580px;margin:0 auto;
+  padding:48px 24px 60px;
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+
+/* ── HERO ── */
+.hero{text-align:center;margin-bottom:40px}
+.icon-circle{
+  width:100px;height:100px;border-radius:28px;
+  background:rgba(255,251,240,.97);
+  border:2px solid rgba(201,149,42,.25);
+  box-shadow:0 8px 32px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.9);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 22px;
+  font-family:'Noto Serif Hebrew',serif;font-size:54px;font-weight:900;color:var(--ink);
+  line-height:1;
+}
+.hero-heb{
+  font-family:'Noto Serif Hebrew',serif;font-size:48px;font-weight:900;
+  color:var(--ink);direction:rtl;line-height:1.2;
+  text-shadow:2px 2px 0 rgba(201,149,42,.12);
+  margin-bottom:8px;
+}
+.hero-fr{font-size:18px;font-style:italic;color:var(--ink2);margin-bottom:12px}
+.ornament{
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  color:var(--gold);font-size:16px;opacity:.5;margin:0 auto;width:200px;
+}
+.ornament::before,.ornament::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+/* ── GAME CARDS ── */
+.games{display:flex;flex-direction:column;gap:16px;width:100%;margin:36px 0 28px}
+
+.game-card{
+  background:rgba(255,251,240,.97);
+  border-radius:22px;
+  padding:26px 24px;
+  border:1.5px solid rgba(201,149,42,.2);
+  box-shadow:0 6px 28px rgba(0,0,0,.09),inset 0 1px 0 rgba(255,255,255,.9);
+  text-decoration:none;color:inherit;
+  display:flex;align-items:center;gap:20px;
+  transition:all .22s cubic-bezier(.22,1,.36,1);
+  cursor:pointer;
+}
+.game-card:hover,.game-card:active{
+  transform:translateY(-3px);
+  box-shadow:0 12px 36px rgba(0,0,0,.14);
+  border-color:var(--gold);
+}
+.card-icon{
+  width:64px;height:64px;border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;flex-shrink:0;
+}
+.card-body{flex:1}
+.card-title-heb{
+  font-family:'Noto Serif Hebrew',serif;font-size:22px;font-weight:900;
+  color:var(--ink);direction:rtl;text-align:right;line-height:1.2;margin-bottom:4px;
+}
+.card-title-fr{font-size:15px;font-weight:700;color:var(--ink2);margin-bottom:6px}
+.card-desc{font-size:13px;color:#888;line-height:1.5;font-style:italic}
+.card-meta{
+  display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;
+}
+.meta-pill{
+  background:rgba(201,149,42,.1);border-radius:10px;padding:3px 10px;
+  font-size:11px;color:var(--ink2);border:1px solid rgba(201,149,42,.2);
+  font-weight:600;
+}
+.card-arrow{
+  font-size:22px;color:rgba(201,149,42,.5);flex-shrink:0;
+  transition:transform .2s;
+}
+.game-card:hover .card-arrow{transform:translateX(4px);color:var(--gold)}
+
+/* ── FOOTER ── */
+.footer{
+  text-align:center;font-size:13px;color:#bbb;font-style:italic;
+  margin-top:8px;line-height:1.8;
+}
+.footer b{color:var(--ink2)}
+
+/* ── PWA INSTALL BANNER ── */
+#install-banner{
+  display:none;
+  background:linear-gradient(135deg,rgba(30,95,168,.08),rgba(201,149,42,.08));
+  border:1px solid rgba(201,149,42,.25);
+  border-radius:16px;padding:16px 20px;
+  width:100%;margin-bottom:20px;
+  flex-direction:column;gap:10px;
+  animation:fadeIn .4s ease;
+}
+#install-banner.show{display:flex}
+.install-row{display:flex;align-items:center;gap:12px}
+.install-icon{font-size:28px}
+.install-text{flex:1;font-size:14px;color:var(--ink2);line-height:1.5}
+.install-text b{color:var(--ink)}
+.install-btn{
+  background:linear-gradient(135deg,var(--blue),#0d3d73);
+  color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-family:'Crimson Pro',serif;font-size:14px;font-weight:700;
+  cursor:pointer;white-space:nowrap;
+  box-shadow:0 3px 10px rgba(30,95,168,.3);
+}
+.install-dismiss{
+  background:transparent;border:none;color:#bbb;
+  font-size:12px;cursor:pointer;font-family:'Crimson Pro',serif;
+  align-self:flex-end;
+}
+
+/* ── iOS INSTALL HINT ── */
+#ios-hint{
+  display:none;
+  background:rgba(30,95,168,.06);
+  border:1px solid rgba(30,95,168,.2);
+  border-radius:14px;padding:14px 18px;
+  width:100%;margin-bottom:20px;
+  font-size:13px;color:var(--ink2);line-height:1.7;
+  text-align:center;
+}
+#ios-hint.show{display:block}
+#ios-hint .hint-icon{font-size:20px}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- iOS install hint -->
+  <div id="ios-hint">
+    <div class="hint-icon">📲</div>
+    <b>Installer l'app sur votre iPad :</b><br>
+    Appuyez sur <b>⎋ Partager</b> → <b>« Sur l'écran d'accueil »</b><br>
+    L'application fonctionnera hors-ligne comme une vraie app.
+  </div>
+
+  <!-- Android / Desktop install banner -->
+  <div id="install-banner">
+    <div class="install-row">
+      <span class="install-icon">📲</span>
+      <div class="install-text"><b>Installer l'app</b><br>Jouez hors-ligne, depuis l'écran d'accueil.</div>
+      <button class="install-btn" onclick="installPWA()">Installer</button>
+    </div>
+    <button class="install-dismiss" onclick="dismissInstall()">Plus tard</button>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="icon-circle">ע</div>
+    <div class="hero-heb">אוֹצַר מִלִּים</div>
+    <div class="hero-fr">Jeux interactifs Hébreu · Français</div>
+    <div class="ornament">✦</div>
+  </div>
+
+  <!-- Game cards -->
+  <div class="games">
+
+    <a class="game-card" href="jeu1_vocab.html">
+      <div class="card-icon" style="background:linear-gradient(135deg,rgba(201,149,42,.15),rgba(201,149,42,.05))">🃏</div>
+      <div class="card-body">
+        <div class="card-title-heb">אוֹצַר מִלִּים</div>
+        <div class="card-title-fr">Jeu 1 — Vocabulaire Vrai/Faux</div>
+        <div class="card-desc">Mot hébreu (avec nikoud) → traduction française à valider</div>
+        <div class="card-meta">
+          <span class="meta-pill">🔊 Audio</span>
+          <span class="meta-pill">A1 → C2</span>
+          <span class="meta-pill">130+ paires</span>
+          <span class="meta-pill">12 niveaux</span>
+        </div>
+      </div>
+      <div class="card-arrow">›</div>
+    </a>
+
+    <a class="game-card" href="jeu2_phrases.html">
+      <div class="card-icon" style="background:linear-gradient(135deg,rgba(30,95,168,.12),rgba(30,95,168,.04))">📖</div>
+      <div class="card-body">
+        <div class="card-title-heb">תַּרְגּוּם מִשְׁפָּטִים</div>
+        <div class="card-title-fr">Jeu 2 — Phrases Vrai/Faux</div>
+        <div class="card-desc">Phrase hébraïque (sans nikoud) → traduction à valider</div>
+        <div class="card-meta">
+          <span class="meta-pill">🔊 Audio</span>
+          <span class="meta-pill">A1 → C2</span>
+          <span class="meta-pill">40 phrases</span>
+          <span class="meta-pill">+ Proverbes</span>
+        </div>
+      </div>
+      <div class="card-arrow">›</div>
+    </a>
+
+  </div>
+
+  <div class="footer">
+    <b>Approche Montessori</b> · Auto-correction · Progression mémorisée<br>
+    Fonctionne <b>hors-ligne</b> une fois installé · אוצר מילים לפי רמות
+  </div>
+
+</div>
+
+<script>
+// ── Service Worker Registration ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered', reg.scope))
+      .catch(err => console.log('SW error', err));
+  });
+}
+
+// ── PWA Install prompt (Android / Desktop Chrome) ──
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(choice => {
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.remove('show');
+  });
+}
+function dismissInstall() {
+  document.getElementById('install-banner').classList.remove('show');
+}
+
+// ── iOS Safari : show install hint if not already installed ──
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.navigator.standalone === true;
+if (isIOS && !isStandalone) {
+  document.getElementById('ios-hint').classList.add('show');
+}
+
+// ── Already installed as PWA ──
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+  document.getElementById('ios-hint').classList.remove('show');
+});
+</script>
+</body>
+</html>

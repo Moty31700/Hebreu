@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אוצר מילים לפי רמות · Vrai/Faux</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="עברית">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#c9952a">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@400;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#fdf8f0; --parchment:#ede8d8; --ink:#1a1408; --ink2:#4a3f28;
+  --gold:#c9952a; --blue:#1e5fa8; --blue2:#4a90d9;
+  --green:#2e7d32; --red:#c62828; --orange:#e65100;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Crimson Pro',Georgia,serif;background:var(--cream);min-height:100vh;color:var(--ink);overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 12% 12%,rgba(201,149,42,.07) 0%,transparent 55%),radial-gradient(ellipse at 88% 88%,rgba(30,95,168,.06) 0%,transparent 55%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(180,160,100,.07) 28px,rgba(180,160,100,.07) 29px);pointer-events:none;z-index:0}
+
+.wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:24px 18px 60px}
+
+/* HOME */
+.logo-heb{font-family:'Noto Serif Hebrew',serif;font-size:46px;font-weight:900;color:var(--ink);direction:rtl;line-height:1.2;text-align:center;text-shadow:2px 2px 0 rgba(201,149,42,.15)}
+.logo-fr{font-size:18px;font-weight:600;color:var(--ink2);text-align:center;margin-top:5px}
+.ornament{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0;color:var(--gold);opacity:.5}
+.ornament::before,.ornament::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+.card{background:rgba(255,251,240,.96);border-radius:18px;padding:26px 24px;box-shadow:0 2px 0 rgba(201,149,42,.2),0 8px 32px rgba(0,0,0,.09),inset 0 1px 0 rgba(255,255,255,.9);border:1px solid rgba(201,149,42,.18);margin-bottom:18px}
+.card h3{font-size:16px;font-weight:700;color:var(--ink2);margin-bottom:14px}
+
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:20px}
+.cat-btn{border-radius:11px;padding:11px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .2s;font-family:'Crimson Pro',serif;border:2px solid transparent}
+.cat-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.cat-btn.off{background:#f0ece0;border-color:#ddd5bb;color:#999}
+.cat-btn .lbl-heb{font-family:'Noto Serif Hebrew',serif;font-size:14px;font-weight:700;direction:rtl}
+.cat-btn .lbl-fr{font-size:11px;font-style:italic;opacity:.85}
+.cat-btn .lbl-n{font-size:10px;opacity:.65}
+
+.info-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.chip{background:var(--parchment);border-radius:20px;padding:5px 14px;font-size:13px;color:var(--ink2);border:1px solid rgba(201,149,42,.2)}
+
+.start-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--blue),#0d3d73);color:#fff;border:none;border-radius:14px;font-size:18px;font-weight:700;cursor:pointer;font-family:'Crimson Pro',serif;box-shadow:0 4px 20px rgba(30,95,168,.4);transition:transform .15s;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px}
+.start-btn:hover{transform:translateY(-2px)}
+.start-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+.rules{background:rgba(201,149,42,.06);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:13px 16px;font-size:14px;color:var(--ink2);line-height:1.75}
+.rules b{color:var(--ink)}
+
+/* GAME */
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:10px}
+.title-heb{font-family:'Noto Serif Hebrew',serif;font-size:24px;font-weight:900;color:var(--ink);direction:rtl}
+.title-fr{font-size:13px;color:var(--ink2);font-style:italic;margin-top:2px}
+.score-pill{background:rgba(255,251,240,.95);border-radius:14px;padding:8px 16px;border:1px solid rgba(201,149,42,.25);box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:center;min-width:80px}
+.score-pct{font-size:24px;font-weight:700;color:var(--blue);display:block;line-height:1}
+.score-lbl{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.5px}
+
+.prog-wrap{width:100%;height:6px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden;margin-bottom:16px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--blue2));border-radius:3px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+
+.cat-badge{display:inline-block;border-radius:20px;padding:4px 16px;font-size:12px;font-weight:700;color:#fff;margin-bottom:14px;letter-spacing:.4px;text-transform:uppercase}
+
+.q-card{background:rgba(255,251,240,.97);border-radius:22px;padding:36px 28px 28px;border:2px solid rgba(201,149,42,.18);box-shadow:0 8px 36px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9);margin-bottom:20px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:background .3s,border-color .3s;animation:cardIn .38s cubic-bezier(.22,1,.36,1)}
+.q-card.correct{background:#edf7ee;border-color:#4caf50}
+.q-card.wrong{background:#fdeaea;border-color:#ef5350}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+
+.heb-word{font-family:'Noto Serif Hebrew',serif;font-size:40px;font-weight:900;color:var(--ink);direction:rtl;line-height:1.3;margin-bottom:16px;text-shadow:1px 1px 0 rgba(201,149,42,.12)}
+.divider{display:flex;align-items:center;gap:10px;width:70%;margin-bottom:16px}
+.div-line{flex:1;height:1px;background:rgba(201,149,42,.22)}
+.div-sym{color:var(--gold);font-size:16px;opacity:.7}
+.fr-word{font-size:24px;font-weight:600;font-style:italic;color:var(--ink);line-height:1.35;transition:color .3s}
+.fr-word.wrong-c{color:var(--red)}
+
+.feedback{margin-top:18px;font-size:15px;font-weight:600;animation:fadeUp .3s ease;display:none;line-height:1.5}
+.feedback.correct{color:var(--green)}
+.feedback.wrong{color:var(--red)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.btn-row{display:flex;gap:14px;width:100%;margin-bottom:14px}
+.ans-btn{flex:1;padding:19px 10px;border:none;border-radius:16px;cursor:pointer;font-family:'Crimson Pro',serif;font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .2s;box-shadow:0 4px 16px rgba(0,0,0,.13)}
+.ans-btn .icon{font-size:28px;line-height:1}
+.ans-btn .hlbl{font-family:'Noto Serif Hebrew',serif;font-size:13px;opacity:.82;direction:rtl}
+.ans-btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 7px 20px rgba(0,0,0,.18)}
+.ans-btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn-false{background:linear-gradient(145deg,#ef5350,#b71c1c);color:#fff}
+.btn-true{background:linear-gradient(145deg,#43a047,#1b5e20);color:#fff}
+
+.quit-btn{background:transparent;border:1px solid rgba(0,0,0,.1);color:#aaa;cursor:pointer;font-family:'Crimson Pro',serif;font-size:13px;padding:8px 20px;border-radius:8px;transition:all .2s;display:block;margin:8px auto 0}
+.quit-btn:hover{color:var(--ink2)}
+
+/* ── AUDIO BUTTON ── */
+.audio-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(201,149,42,.12);border:1.5px solid rgba(201,149,42,.35);
+  color:var(--gold);border-radius:20px;padding:5px 14px;
+  cursor:pointer;font-family:'Crimson Pro',serif;font-size:13px;font-weight:600;
+  transition:all .2s;margin-top:14px;
+  box-shadow:0 2px 6px rgba(201,149,42,.15);
+}
+.audio-btn:hover{background:rgba(201,149,42,.22);border-color:var(--gold);transform:translateY(-1px)}
+.audio-btn.playing{background:rgba(30,95,168,.12);border-color:var(--blue);color:var(--blue)}
+.audio-btn .ab-icon{font-size:16px;line-height:1}
+.audio-btn .ab-lbl{font-size:12px}
+
+/* RESULT */
+.res-card{background:rgba(255,251,240,.97);border-radius:24px;padding:36px 26px;box-shadow:0 12px 48px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.9);border:1px solid rgba(201,149,42,.2);text-align:center;margin-bottom:20px}
+.res-emoji{font-size:64px;margin-bottom:8px;line-height:1}
+.res-title{font-family:'Noto Serif Hebrew',serif;font-size:22px;font-weight:700;direction:rtl;margin-bottom:20px;line-height:1.4}
+.score-wrap{display:flex;align-items:baseline;justify-content:center;gap:4px;margin-bottom:8px}
+.s-big{font-size:72px;font-weight:700;color:var(--blue);line-height:1}
+.s-slash{font-size:40px;color:#ccc}
+.s-tot{font-size:40px;color:#aaa}
+.pct-badge{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--blue2));color:#fff;border-radius:22px;padding:5px 22px;font-size:19px;font-weight:700;margin-bottom:22px;box-shadow:0 3px 10px rgba(201,149,42,.28)}
+.res-stats{display:flex;gap:12px;justify-content:center;margin-bottom:22px;flex-wrap:wrap}
+.r-stat{background:var(--parchment);border-radius:12px;padding:10px 18px;font-size:14px;color:var(--ink2);display:flex;flex-direction:column;gap:4px;border:1px solid rgba(201,149,42,.15)}
+.r-stat strong{color:var(--ink);font-size:18px}
+
+.mistakes-box{background:rgba(230,81,0,.05);border-radius:14px;padding:18px;margin-bottom:20px;border:1px solid rgba(230,81,0,.15);text-align:left;max-height:240px;overflow-y:auto}
+.mistakes-title{font-size:15px;font-weight:700;color:var(--orange);margin-bottom:12px}
+.mistake-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(230,81,0,.1);font-size:14px}
+.mistake-row:last-child{border-bottom:none}
+.m-heb{font-family:'Noto Serif Hebrew',serif;font-weight:700;direction:rtl;color:var(--ink);min-width:110px;text-align:right;font-size:16px}
+.m-arr{color:#ccc;font-size:13px}
+.m-fr{color:var(--green);font-weight:600;font-style:italic}
+
+.res-btns{display:flex;gap:12px}
+.replay-btn{flex:1;padding:15px;background:linear-gradient(135deg,var(--blue),#0d3d73);color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;font-family:'Crimson Pro',serif;box-shadow:0 4px 16px rgba(30,95,168,.32);transition:transform .15s}
+.replay-btn:hover{transform:translateY(-2px)}
+.home-btn{flex:1;padding:15px;background:var(--parchment);color:var(--ink2);border:1px solid rgba(201,149,42,.25);border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;font-family:'Crimson Pro',serif;transition:transform .15s}
+.home-btn:hover{transform:translateY(-2px)}
+
+/* CHART */
+.chart-card{background:rgba(255,251,240,.97);border-radius:18px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.08);border:1px solid rgba(201,149,42,.18);margin-bottom:18px}
+.chart-title{font-size:15px;font-weight:700;color:var(--ink2);margin-bottom:14px}
+.chart-empty{font-size:14px;color:#bbb;text-align:center;padding:22px 0;font-style:italic}
+
+.screen{display:none}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fade-in{animation:fadeIn .4s ease}
+.mistakes-box::-webkit-scrollbar{width:5px}
+.mistakes-box::-webkit-scrollbar-thumb{background:rgba(201,149,42,.3);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ══ HOME ══ -->
+<div id="s-home" class="screen active fade-in">
+  <div style="text-align:center;margin-bottom:28px">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#bbb;text-decoration:none;margin-bottom:18px;font-family:'Crimson Pro',serif;transition:color .2s" onmouseover="this.style.color='#4a3f28'" onmouseout="this.style.color='#bbb'">‹ Accueil</a>
+    <div class="logo-heb">אוֹצַר מִלִּים</div>
+    <div class="logo-fr">Vocabulaire par niveaux · Vrai / Faux</div>
+    <div class="ornament">✦</div>
+  </div>
+  <div class="card">
+    <h3>📚 Choisir les niveaux</h3>
+    <div class="cat-grid" id="cat-grid"></div>
+    <div class="info-row">
+      <span class="chip" id="chip-count">— paires</span>
+      <span class="chip">⚡ 20 questions / partie</span>
+    </div>
+    <button class="start-btn" id="start-btn" onclick="startGame()">▶ Commencer · הַתְחֵל</button>
+    <div class="rules">
+      <b>Comment jouer :</b> Un mot hébreu (avec nikoud) apparaît avec une traduction française proposée.
+      <b>✓ VRAI</b> si c'est correct, <b>✗ FAUX</b> si c'est inexact.
+      Le score % est mémorisé et affiché dans le graphique de progression.
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">📈 Progression des parties</div>
+    <canvas id="chart-home" height="150"></canvas>
+    <div class="chart-empty" id="chart-empty">Aucune partie jouée encore.</div>
+  </div>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="s-game" class="screen">
+  <div class="header">
+    <div><div class="title-heb">אוֹצַר מִלִּים</div><div class="title-fr">Vocabulaire Vrai/Faux</div></div>
+    <div class="score-pill"><span class="score-pct" id="live-pct">—</span><span class="score-lbl">Score %</span></div>
+  </div>
+  <div class="prog-wrap"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="cat-badge" id="cat-badge">—</div>
+  <div class="q-card" id="q-card">
+    <div class="heb-word" id="heb-w">—</div>
+    <button class="audio-btn" id="audio-btn" onclick="speakHeb()">
+      <span class="ab-icon">🔊</span><span class="ab-lbl">écouter</span>
+    </button>
+    <div class="divider" style="margin-top:14px"><div class="div-line"></div><span class="div-sym">→</span><div class="div-line"></div></div>
+    <div class="fr-word" id="fr-w">—</div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+  <div class="btn-row">
+    <button class="ans-btn btn-false" id="btn-f" onclick="answer(false)"><span class="icon">✗</span><span>FAUX</span><span class="hlbl">שֶׁקֶר</span></button>
+    <button class="ans-btn btn-true"  id="btn-t" onclick="answer(true)"> <span class="icon">✓</span><span>VRAI</span><span class="hlbl">אֱמֶת</span></button>
+  </div>
+  <button class="quit-btn" onclick="goHome()">← Quitter</button>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div id="s-result" class="screen fade-in">
+  <div class="res-card">
+    <div class="res-emoji" id="r-emoji">🏆</div>
+    <div class="res-title" id="r-title">מְצוּיָן !</div>
+    <div class="score-wrap"><span class="s-big" id="r-score">0</span><span class="s-slash">/</span><span class="s-tot" id="r-tot">0</span></div>
+    <div class="pct-badge" id="r-pct">0%</div>
+    <div class="res-stats">
+      <div class="r-stat"><span>🔥 Meilleure série</span><strong id="r-streak">0</strong></div>
+      <div class="r-stat"><span>❌ Erreurs</span><strong id="r-err">0</strong></div>
+      <div class="r-stat"><span>📊 Parties</span><strong id="r-games">0</strong></div>
+    </div>
+    <div class="mistakes-box" id="mistakes-box" style="display:none">
+      <div class="mistakes-title">📖 À retenir :</div>
+      <div id="mistakes-list"></div>
+    </div>
+    <div style="margin-bottom:20px">
+      <div class="chart-title" style="font-size:14px;margin-bottom:10px">📈 Ta progression</div>
+      <canvas id="chart-res" height="110"></canvas>
+    </div>
+    <div class="res-btns">
+      <button class="replay-btn" onclick="startGame()">🔄 Rejouer</button>
+      <button class="home-btn" onclick="goHome()">🏠 Accueil</button>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+// ═══════════════════════════════════════════
+// DONNÉES COMPLÈTES
+// ═══════════════════════════════════════════
+const CATS = [
+  {id:"A1",      label:"A1 – מַתְחִילִים",        fr:"Débutants",          color:"#388e3c"},
+  {id:"A1A2",    label:"A1/A2 – מַעֲבָר",          fr:"Transition A1→A2",   color:"#689f38"},
+  {id:"A2",      label:"A2 – בְּסִיסִית",           fr:"Élémentaire",        color:"#f9a825"},
+  {id:"A2B1",    label:"A2/B1 – מַעֲבָר",          fr:"Transition A2→B1",   color:"#fb8c00"},
+  {id:"B1",      label:"B1 – בֵּינוֹנִית",          fr:"Intermédiaire",      color:"#e53935"},
+  {id:"B1B2",    label:"B1/B2 – מַעֲבָר",          fr:"Transition B1→B2",   color:"#8e24aa"},
+  {id:"B2C1",    label:"B2/C1 – גָּבוֹהַּ",         fr:"Avancé",             color:"#1565c0"},
+  {id:"C1",      label:"C1 – מְתַקְדֶּמֶת",         fr:"Très avancé",        color:"#00838f"},
+  {id:"C1C2",    label:"C1/C2 – מַעֲבָר",          fr:"Transition C1→C2",   color:"#4e342e"},
+  {id:"C2",      label:"C2 – שׁוֹטְפוּת",           fr:"Académique",         color:"#37474f"},
+  {id:"EXPR",    label:"⭐ בִּיטּוּיִים",            fr:"Expressions & argot",color:"#c62828"},
+  {id:"PROV",    label:"📜 פִּתְגָּמִים",            fr:"Proverbes",          color:"#5d4037"},
+];
+
+// Traductions françaises préparées pour chaque mot/expression
+const ALL_PAIRS = [
+  // A1
+  {heb:"בַּיִת",    fr:"Maison",          cat:"A1"},
+  {heb:"מַיִם",    fr:"Eau",             cat:"A1"},
+  {heb:"לֶחֶם",    fr:"Pain",            cat:"A1"},
+  {heb:"שָׂמֵחַ",  fr:"Joyeux / Heureux",cat:"A1"},
+  {heb:"יֶלֶד",    fr:"Enfant / Garçon", cat:"A1"},
+  {heb:"סֵפֶר",    fr:"Livre",           cat:"A1"},
+  {heb:"כֵּן",     fr:"Oui",             cat:"A1"},
+  {heb:"לֹא",     fr:"Non",             cat:"A1"},
+  {heb:"תּוֹדָה",  fr:"Merci",           cat:"A1"},
+  {heb:"יוֹם",    fr:"Jour",            cat:"A1"},
+  {heb:"בֹּקֶר",   fr:"Matin",           cat:"A1"},
+  {heb:"עֶרֶב",   fr:"Soir",            cat:"A1"},
+  {heb:"מִשְׁפָּחָה",fr:"Famille",        cat:"A1"},
+  {heb:"שֻׁלְחָן",  fr:"Table",           cat:"A1"},
+  {heb:"כִּסֵּא",   fr:"Chaise",          cat:"A1"},
+  {heb:"דֶּלֶת",   fr:"Porte",           cat:"A1"},
+  {heb:"חַלּוֹן",  fr:"Fenêtre",         cat:"A1"},
+  {heb:"רְחוֹב",   fr:"Rue",             cat:"A1"},
+  {heb:"חָבֵר",    fr:"Ami",             cat:"A1"},
+  {heb:"עֲבוֹדָה", fr:"Travail",         cat:"A1"},
+  // A1/A2
+  {heb:"קָרוֹב",   fr:"Proche",          cat:"A1A2"},
+  {heb:"רָחוֹק",   fr:"Loin",            cat:"A1A2"},
+  {heb:"גָּדוֹל",   fr:"Grand",           cat:"A1A2"},
+  {heb:"קָטָן",    fr:"Petit",           cat:"A1A2"},
+  {heb:"יָפֶה",    fr:"Beau",            cat:"A1A2"},
+  {heb:"יָקָר",    fr:"Cher / Coûteux",  cat:"A1A2"},
+  {heb:"זוֹל",     fr:"Bon marché",       cat:"A1A2"},
+  {heb:"רַעַשׁ",   fr:"Bruit",           cat:"A1A2"},
+  {heb:"שֶׁקֶט",   fr:"Calme / Silence", cat:"A1A2"},
+  {heb:"בָּרִיא",  fr:"En bonne santé",  cat:"A1A2"},
+  {heb:"חוּפְשָׁה", fr:"Vacances",        cat:"A1A2"},
+  {heb:"מֶזֶג אֲוִיר",fr:"Météo / Temps",cat:"A1A2"},
+  {heb:"שׁוּק",    fr:"Marché",          cat:"A1A2"},
+  {heb:"תַּחְבּוּרָה",fr:"Transport",     cat:"A1A2"},
+  {heb:"כַּרְטִיס", fr:"Billet / Carte",  cat:"A1A2"},
+  {heb:"שִׁיעוּר",  fr:"Cours / Leçon",  cat:"A1A2"},
+  {heb:"מִשְׁפָּט",  fr:"Phrase / Jugement",cat:"A1A2"},
+  {heb:"תַּחְבִּיב", fr:"Loisir / Hobby",  cat:"A1A2"},
+  {heb:"תָּכְנִית", fr:"Programme / Plan",cat:"A1A2"},
+  // A2
+  {heb:"מְסִיבָּה",  fr:"Fête",            cat:"A2"},
+  {heb:"תַּרְגִּיל",  fr:"Exercice",        cat:"A2"},
+  {heb:"חֶדֶר",    fr:"Chambre / Salle", cat:"A2"},
+  {heb:"אֵרוּעַ",   fr:"Événement",       cat:"A2"},
+  {heb:"עוֹנָה",    fr:"Saison",          cat:"A2"},
+  {heb:"בִּיקּוּר",  fr:"Visite",          cat:"A2"},
+  {heb:"טִיּוּל",   fr:"Excursion / Voyage",cat:"A2"},
+  {heb:"נוֹף",     fr:"Paysage",         cat:"A2"},
+  {heb:"תַּחֲנָה",  fr:"Station / Arrêt", cat:"A2"},
+  {heb:"סִיבָּה",   fr:"Raison / Cause",  cat:"A2"},
+  {heb:"פִּתְרוֹן", fr:"Solution",        cat:"A2"},
+  {heb:"אֶפְשָׁרוּת",fr:"Possibilité",    cat:"A2"},
+  {heb:"פְּגִישָׁה", fr:"Réunion / Rencontre",cat:"A2"},
+  {heb:"צַעַד",    fr:"Pas / Étape",     cat:"A2"},
+  {heb:"נִסָּיוֹן", fr:"Expérience / Tentative",cat:"A2"},
+  {heb:"חֲוִיָּה",  fr:"Expérience vécue",cat:"A2"},
+  {heb:"קְבוּצָה",  fr:"Groupe",          cat:"A2"},
+  {heb:"בְּדִיקָה",  fr:"Vérification / Examen",cat:"A2"},
+  {heb:"מַזְכֶּרֶת", fr:"Souvenir",        cat:"A2"},
+  // A2/B1
+  {heb:"אַחֲרָיוּת", fr:"Responsabilité",  cat:"A2B1"},
+  {heb:"תַּפְקִיד",  fr:"Rôle / Fonction", cat:"A2B1"},
+  {heb:"מַטָּרָה",   fr:"Objectif / But",  cat:"A2B1"},
+  {heb:"תַּהֲלִיךְ", fr:"Processus",       cat:"A2B1"},
+  {heb:"תְּנַאי",   fr:"Condition",       cat:"A2B1"},
+  {heb:"יִתְרוֹן",  fr:"Avantage",        cat:"A2B1"},
+  {heb:"חִסָּרוֹן",  fr:"Inconvénient / Défaut",cat:"A2B1"},
+  {heb:"נוֹשֵׂא",   fr:"Sujet / Thème",   cat:"A2B1"},
+  {heb:"תְּגוּבָה",  fr:"Réaction / Réponse",cat:"A2B1"},
+  {heb:"יוֹזְמָה",  fr:"Initiative",      cat:"A2B1"},
+  {heb:"מֵידָע",    fr:"Information",     cat:"A2B1"},
+  {heb:"נִיהוּל",   fr:"Gestion",         cat:"A2B1"},
+  {heb:"הֶסְבֵּר",  fr:"Explication",     cat:"A2B1"},
+  {heb:"דֻּגְמָה",  fr:"Exemple",         cat:"A2B1"},
+  {heb:"מָסֹרֶת",  fr:"Tradition",       cat:"A2B1"},
+  {heb:"תַּרְבּוּת", fr:"Culture",         cat:"A2B1"},
+  {heb:"סְבִיבָה",  fr:"Environnement",   cat:"A2B1"},
+  {heb:"קֹשִׁי",    fr:"Difficulté",      cat:"A2B1"},
+  {heb:"תְּחוּם",   fr:"Domaine",         cat:"A2B1"},
+  // B1
+  {heb:"הַשְׁפָּעָה", fr:"Influence",       cat:"B1"},
+  {heb:"הִתְנַהֲגוּת",fr:"Comportement",   cat:"B1"},
+  {heb:"מַעֲרֶכֶת", fr:"Système",         cat:"B1"},
+  {heb:"כַּלְכָּלָה", fr:"Économie",        cat:"B1"},
+  {heb:"דְּרִישָׁה",  fr:"Demande / Exigence",cat:"B1"},
+  {heb:"יַחַס",    fr:"Rapport / Relation",cat:"B1"},
+  {heb:"תּוֹבָנָה",  fr:"Insight / Compréhension",cat:"B1"},
+  {heb:"מֶחְקָר",   fr:"Recherche",       cat:"B1"},
+  {heb:"טְעָנָה",   fr:"Argument / Affirmation",cat:"B1"},
+  {heb:"מַסְקָנָה",  fr:"Conclusion",      cat:"B1"},
+  {heb:"תַּחֲרוּת",  fr:"Concurrence",     cat:"B1"},
+  {heb:"אֵיכוּת",   fr:"Qualité",         cat:"B1"},
+  {heb:"כַּמּוּת",   fr:"Quantité",        cat:"B1"},
+  {heb:"שְׁלִיטָה",  fr:"Maîtrise / Contrôle",cat:"B1"},
+  {heb:"שִׁיתּוּף",  fr:"Partage / Coopération",cat:"B1"},
+  {heb:"הִתְפַּתְּחוּת",fr:"Développement", cat:"B1"},
+  {heb:"הִזְדַּמְּנוּת",fr:"Opportunité",   cat:"B1"},
+  {heb:"תִּקְשׁוֹרֶת",fr:"Communication / Médias",cat:"B1"},
+  {heb:"יִיצוּר",   fr:"Production",      cat:"B1"},
+  {heb:"אַחֲרָיוּת חֶבְרָתִית",fr:"Responsabilité sociale",cat:"B1"},
+  // B1/B2
+  {heb:"מוּדָעוּת",  fr:"Conscience / Sensibilisation",cat:"B1B2"},
+  {heb:"שִׁיקּוּל",  fr:"Considération",   cat:"B1B2"},
+  {heb:"נִיתּוּחַ",  fr:"Analyse",         cat:"B1B2"},
+  {heb:"תִּפְקּוּד",  fr:"Fonctionnement",  cat:"B1B2"},
+  {heb:"פַּרְשָׁנוּת", fr:"Interprétation",  cat:"B1B2"},
+  {heb:"יִישׁוּם",   fr:"Application / Mise en œuvre",cat:"B1B2"},
+  {heb:"תָּכְנִית־עַל",fr:"Méta-stratégie", cat:"B1B2"},
+  {heb:"הַנְחָיָה",  fr:"Directive / Guideline",cat:"B1B2"},
+  {heb:"הַתְאָמָה",  fr:"Adaptation / Ajustement",cat:"B1B2"},
+  {heb:"מַסְגֶּרֶת", fr:"Cadre / Structure",cat:"B1B2"},
+  {heb:"שְׁגָרָה",   fr:"Routine",         cat:"B1B2"},
+  {heb:"כֹּשֶׁר גָּנוּז",fr:"Potentiel latent",cat:"B1B2"},
+  {heb:"גִּישָׁה",   fr:"Approche",        cat:"B1B2"},
+  {heb:"תּוֹפָעָה",  fr:"Phénomène",       cat:"B1B2"},
+  {heb:"שׁוֹנִי",    fr:"Différence / Diversité",cat:"B1B2"},
+  {heb:"סַמְכוּת",   fr:"Autorité",        cat:"B1B2"},
+  {heb:"מְעוֹרָבוּת",fr:"Implication",     cat:"B1B2"},
+  {heb:"תַּחֲזִית",  fr:"Prévision",       cat:"B1B2"},
+  {heb:"תַּצְפִּית",  fr:"Observation",     cat:"B1B2"},
+  // B2/C1
+  {heb:"מִיּוּמָנוּת", fr:"Compétence / Habileté",cat:"B2C1"},
+  {heb:"הִסְתַּבְּרוּת",fr:"Probabilité",   cat:"B2C1"},
+  {heb:"הַעֲרָכָה בִּיקָּרְתִּית",fr:"Évaluation critique",cat:"B2C1"},
+  {heb:"עִיקָּרוֹן",  fr:"Principe",        cat:"B2C1"},
+  {heb:"יִיצוּג",    fr:"Représentation",  cat:"B2C1"},
+  {heb:"מְנָגְנוֹן",  fr:"Mécanisme",       cat:"B2C1"},
+  {heb:"תְּגוּבָתִיּוּת",fr:"Réactivité",   cat:"B2C1"},
+  {heb:"זִיקָּה הֲדָדִית",fr:"Réciprocité / Affinité mutuelle",cat:"B2C1"},
+  {heb:"הֲנָעָה",    fr:"Motivation / Impulsion",cat:"B2C1"},
+  {heb:"רֶלֶוַנְטִיּוּת",fr:"Pertinence",   cat:"B2C1"},
+  {heb:"הַרְחָבָה",  fr:"Extension / Développement",cat:"B2C1"},
+  {heb:"תְּנוּעָה מִשְׁתַּנָּה",fr:"Dynamique (mouvement variable)",cat:"B2C1"},
+  {heb:"תַּבְנִית",   fr:"Modèle / Patron", cat:"B2C1"},
+  {heb:"יַזְמוּת",   fr:"Esprit d'initiative",cat:"B2C1"},
+  {heb:"יְצִירָה שׁוֹטֶפֶת",fr:"Productivité continue",cat:"B2C1"},
+  {heb:"יִיעוּל",    fr:"Optimisation",    cat:"B2C1"},
+  {heb:"הִישֵׂג",    fr:"Accomplissement",  cat:"B2C1"},
+  {heb:"מְסוּגָּלוּת",fr:"Capacité / Aptitude",cat:"B2C1"},
+  {heb:"שְׁאִיפָה",  fr:"Aspiration / Ambition",cat:"B2C1"},
+  // C1
+  {heb:"אֲמִינוּת",  fr:"Fiabilité / Crédibilité",cat:"C1"},
+  {heb:"מוּרְכָּבוּת",fr:"Complexité",      cat:"C1"},
+  {heb:"יִישׁוּמִיּוּת",fr:"Applicabilité",  cat:"C1"},
+  {heb:"נִימּוּק יְסוֹדִי",fr:"Raisonnement fondamental",cat:"C1"},
+  {heb:"עֲדִיפוּת",  fr:"Priorité",        cat:"C1"},
+  {heb:"מְיוּשָׁן",  fr:"Obsolète / Dépassé",cat:"C1"},
+  {heb:"חַקְרָנוּת", fr:"Esprit de recherche",cat:"C1"},
+  {heb:"אוֹתֶנְטִיּוּת",fr:"Authenticité",  cat:"C1"},
+  {heb:"סְתִירָה מוּבְנֵית",fr:"Paradoxe / Contradiction intrinsèque",cat:"C1"},
+  {heb:"תַּחְכּוּם",  fr:"Sophistication",  cat:"C1"},
+  {heb:"עֲקֵבִיּוּת", fr:"Cohérence",       cat:"C1"},
+  {heb:"תִּיעוּד",   fr:"Documentation",   cat:"C1"},
+  {heb:"הַסְמָכָה",  fr:"Habilitation / Certification",cat:"C1"},
+  {heb:"תַּקָּנוֹן אָחִיד",fr:"Réglementation uniforme",cat:"C1"},
+  {heb:"אַבְחָנָה",  fr:"Diagnostic / Distinction",cat:"C1"},
+  {heb:"גִּיבּוּשׁ",  fr:"Consolidation / Formation",cat:"C1"},
+  {heb:"מַגָּמָה",   fr:"Tendance",        cat:"C1"},
+  {heb:"הַעְמָקָה",  fr:"Approfondissement",cat:"C1"},
+  {heb:"תְּחִימָה",  fr:"Délimitation",    cat:"C1"},
+  // C1/C2
+  {heb:"מִיזּוּג",   fr:"Fusion",          cat:"C1C2"},
+  {heb:"פֵּירוּק מוּשְׂגִי",fr:"Déconstruction conceptuelle",cat:"C1C2"},
+  {heb:"תִּיקּוּן מַעֲמִיק",fr:"Correction profonde",cat:"C1C2"},
+  {heb:"מַגַּנָּה",  fr:"Défense / Protection",cat:"C1C2"},
+  {heb:"הַטְמָעָה",  fr:"Assimilation / Intégration",cat:"C1C2"},
+  {heb:"מְהֵימָנוּת",fr:"Fiabilité / Authenticité",cat:"C1C2"},
+  {heb:"שְׁאִיפָה שִׂכְלִית",fr:"Aspiration intellectuelle",cat:"C1C2"},
+  {heb:"הַשְׁעָרָה",  fr:"Hypothèse",       cat:"C1C2"},
+  {heb:"הַבְחָנָה מַהוּתִית",fr:"Distinction essentielle",cat:"C1C2"},
+  {heb:"תֹּקֶף",     fr:"Validité",        cat:"C1C2"},
+  {heb:"תְּצוּרָה",  fr:"Configuration / Forme",cat:"C1C2"},
+  {heb:"פַּרְשָׁנוּת בִּיקָּרְתִּית",fr:"Interprétation critique",cat:"C1C2"},
+  {heb:"שִׁיטָּתִיּוּת",fr:"Systématisme",  cat:"C1C2"},
+  {heb:"אִימּוּת",   fr:"Vérification / Validation",cat:"C1C2"},
+  {heb:"הַסְלָמָה",  fr:"Escalade",        cat:"C1C2"},
+  {heb:"צִמְצוּם",   fr:"Réduction / Restriction",cat:"C1C2"},
+  {heb:"הַפְרָדָה רַעְיוֹנִית",fr:"Séparation conceptuelle",cat:"C1C2"},
+  {heb:"הַתְאָמָה מִבְנִית",fr:"Adaptation structurelle",cat:"C1C2"},
+  {heb:"תְּבוּנָה",  fr:"Sagesse / Raison", cat:"C1C2"},
+  {heb:"חֹסֶן",     fr:"Résilience",      cat:"C1C2"},
+  // C2
+  {heb:"הִרְהוּר־עַל",fr:"Méta-réflexion", cat:"C2"},
+  {heb:"חֲשִׁיבָה עַל חֲשִׁיבָה",fr:"Pensée sur la pensée (métacognition)",cat:"C2"},
+  {heb:"לְכִידוּת",  fr:"Cohésion",        cat:"C2"},
+  {heb:"חֲלוּקָה לְקַטֶּגוֹרְיוֹת",fr:"Catégorisation",cat:"C2"},
+  {heb:"תּוֹרַת מַעֲרָכוֹת",fr:"Théorie des systèmes",cat:"C2"},
+  {heb:"הַכְלָלָה",  fr:"Généralisation",  cat:"C2"},
+  {heb:"יִחוּד",     fr:"Singularité / Unicité",cat:"C2"},
+  {heb:"שִׁימּוּשִׁיּוּת",fr:"Utilisabilité",cat:"C2"},
+  {heb:"הֵיקֵּשׁ",   fr:"Inférence / Déduction",cat:"C2"},
+  {heb:"תּוֹרַת הַיֵּשׁ",fr:"Ontologie",   cat:"C2"},
+  {heb:"תּוֹרַת הַדַּעַת",fr:"Épistémologie",cat:"C2"},
+  {heb:"הַפְשָׁטָה",  fr:"Abstraction",     cat:"C2"},
+  {heb:"תִּחוּם מוּשְׂגִי",fr:"Délimitation conceptuelle",cat:"C2"},
+  {heb:"סְקִירַת עַל",fr:"Méta-analyse / Revue d'ensemble",cat:"C2"},
+  // Expressions courantes
+  {heb:"מָה נִשְׁמָע",fr:"Quoi de neuf ? Comment ça va ?",cat:"EXPR"},
+  {heb:"אֵין בְּעָיָה",fr:"Pas de problème",cat:"EXPR"},
+  {heb:"בְּשִׂמְחָה", fr:"Avec plaisir",    cat:"EXPR"},
+  {heb:"סַבָּבָה",   fr:"Super / Cool",    cat:"EXPR"},
+  {heb:"יֵשׁ מַצָּב", fr:"C'est possible", cat:"EXPR"},
+  {heb:"בְּלִי לַחַץ",fr:"Sans pression",  cat:"EXPR"},
+  {heb:"תַּכְלִ'ס",  fr:"Concrètement / En vrai",cat:"EXPR"},
+  {heb:"עַל הַכִּיפַּ'ק",fr:"À la perfection / Au top",cat:"EXPR"},
+  {heb:"זֶה תָּלוּי", fr:"Ça dépend",       cat:"EXPR"},
+  {heb:"אֵין עָלָיו", fr:"Rien à dire / Excellent",cat:"EXPR"},
+  {heb:"אֵין סִיכּוּי",fr:"Impossible / Aucune chance",cat:"EXPR"},
+  {heb:"אֲנִי מְקַוֶּה",fr:"J'espère",      cat:"EXPR"},
+  {heb:"נִרְאֶה לִי", fr:"Il me semble / Je pense",cat:"EXPR"},
+  {heb:"הַכֹּל בְּסֵדֶר",fr:"Tout va bien",cat:"EXPR"},
+  {heb:"מִתְחַשֵּׁק לִי",fr:"J'ai envie",   cat:"EXPR"},
+  // Proverbes
+  {heb:"אֵין חָדָשׁ תַּחַת הַשֶּׁמֶשׁ",fr:"Il n'y a rien de nouveau sous le soleil",cat:"PROV"},
+  {heb:"סוֹף מַעֲשֶׂה בְּמַחְשָׁבָה תְּחִילָּה",fr:"La fin de l'acte est dans la pensée initiale (planifier avant d'agir)",cat:"PROV"},
+  {heb:"מֵעַז יָצָא מָתוֹק",fr:"Du fort sort la douceur (un bien peut sortir d'un mal)",cat:"PROV"},
+  {heb:"טוֹבִים הַשְּׁנַיִם מִן הָאֶחָד",fr:"Deux valent mieux qu'un",cat:"PROV"},
+  {heb:"לִשְׁבּוֹר אֶת הַקֶּרַח",fr:"Briser la glace",cat:"PROV"},
+  {heb:"אֵין עָשָׁן בְּלִי אֵשׁ",fr:"Il n'y a pas de fumée sans feu",cat:"PROV"},
+  {heb:"לָשֶׁבֶת עַל הַגָּדֵר",fr:"S'asseoir sur la clôture (ne pas choisir de camp)",cat:"PROV"},
+  {heb:"אֵין אֲרוּחוֹת חִינָּם",fr:"Il n'y a pas de repas gratuit",cat:"PROV"},
+  {heb:"חַי בְּסֶרֶט",fr:"Il vit dans un film (déconnecté de la réalité)",cat:"PROV"},
+  {heb:"חַבָּל עַל הַזְּמַן",fr:"Incroyable / Dommage pour le temps",cat:"PROV"},
+  {heb:"הַפּוֹסֵל בְּמוּמוֹ פּוֹסֵל",fr:"Qui critique les autres pour ce qu'il a lui-même",cat:"PROV"},
+  {heb:"יָגַעְתִּי וּמָצָאתִי",fr:"J'ai peiné et j'ai trouvé (l'effort mène au succès)",cat:"PROV"},
+  {heb:"כִּשְׁלַג דְּאֶשְׁתַּקַּד",fr:"Comme la neige de l'an passé (sans importance aujourd'hui)",cat:"PROV"},
+  {heb:"אוֹר בְּקָצֵה הַמַּנְהָרָה",fr:"La lumière au bout du tunnel",cat:"PROV"},
+  {heb:"הַכְּלָבִים נוֹבְחִים וְהַשַּׁיָּרָה עוֹבֶרֶת",fr:"Les chiens aboient et la caravane passe",cat:"PROV"},
+];
+
+const ROUND = 20;
+const STORAGE = "vocabRmot_hist";
+
+let selCats = new Set(CATS.map(c=>c.id));
+let filtered=[], queue=[], score=0, total=0, streak=0, maxStreak=0;
+let curQ=null, hist=[], answering=false;
+let gameHist = (() => { try { return JSON.parse(localStorage.getItem(STORAGE))||[]; } catch(e){return[];} })();
+
+function saveHist(){ try{ localStorage.setItem(STORAGE,JSON.stringify(gameHist)); }catch(e){} }
+function catMeta(id){ return CATS.find(c=>c.id===id)||{label:"",fr:"",color:"#888"}; }
+
+function shuffle(a){ const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
+
+// Build category selector
+function buildGrid(){
+  const g=document.getElementById('cat-grid'); g.innerHTML='';
+  CATS.forEach(c=>{
+    const n=ALL_PAIRS.filter(p=>p.cat===c.id).length;
+    const on=selCats.has(c.id);
+    const btn=document.createElement('button');
+    btn.className='cat-btn'+(on?'':' off');
+    btn.style.background=on?c.color+'1a':'';
+    btn.style.borderColor=on?c.color:'';
+    btn.style.color=on?c.color:'';
+    btn.innerHTML=`<span class="lbl-heb">${c.label}</span><span class="lbl-fr">${c.fr}</span><span class="lbl-n">${n} מילים</span>`;
+    btn.onclick=()=>toggleCat(c.id);
+    g.appendChild(btn);
+  });
+  filtered=ALL_PAIRS.filter(p=>selCats.has(p.cat));
+  document.getElementById('chip-count').textContent=`🎯 ${filtered.length} paires`;
+  document.getElementById('start-btn').disabled=filtered.length<2;
+}
+
+function toggleCat(id){
+  if(selCats.has(id)){ if(selCats.size>1) selCats.delete(id); }
+  else selCats.add(id);
+  buildGrid();
+}
+
+function screen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goHome(){ screen('s-home'); drawChart('chart-home','chart-empty'); buildGrid(); }
+
+function genQ(pool, used){
+  const avail=pool.filter((_,i)=>!used.has(i));
+  const src=avail.length>0?avail:pool;
+  const correct=src[Math.floor(Math.random()*src.length)];
+  const ci=pool.indexOf(correct);
+  const isTrue=Math.random()>.45;
+  let dispFr=correct.fr;
+  if(!isTrue){
+    const same=pool.filter(p=>p.fr!==correct.fr&&p.cat===correct.cat);
+    const any=pool.filter(p=>p.fr!==correct.fr);
+    const p2=same.length>0?same:any;
+    dispFr=p2[Math.floor(Math.random()*p2.length)].fr;
+  }
+  return {heb:correct.heb,fr:dispFr,cat:correct.cat,answer:isTrue,correctFr:correct.fr,idx:ci};
+}
+
+function startGame(){
+  filtered=ALL_PAIRS.filter(p=>selCats.has(p.cat));
+  const used=new Set();
+  queue=Array.from({length:ROUND},()=>{
+    const q=genQ(filtered,used);
+    used.add(q.idx);
+    return q;
+  });
+  score=0;total=0;streak=0;maxStreak=0;hist=[];answering=false;
+  screen('s-game');
+  nextQ();
+}
+
+function nextQ(){
+  answering=false;
+  if(total>=ROUND){ endGame(); return; }
+  curQ=queue[total];
+  const card=document.getElementById('q-card');
+  card.className='q-card'; void card.offsetWidth; card.className='q-card';
+  document.getElementById('heb-w').textContent=curQ.heb;
+  const fr=document.getElementById('fr-w'); fr.textContent=curQ.fr; fr.className='fr-word';
+  const fb=document.getElementById('feedback'); fb.style.display='none'; fb.className='feedback';
+  const m=catMeta(curQ.cat);
+  const badge=document.getElementById('cat-badge');
+  badge.textContent=m.label+' · '+m.fr; badge.style.background=m.color;
+  document.getElementById('btn-f').disabled=false;
+  document.getElementById('btn-t').disabled=false;
+  document.getElementById('prog-fill').style.width=(total/ROUND*100)+'%';
+  // reset audio button
+  const ab=document.getElementById('audio-btn');
+  if(ab){ ab.className='audio-btn'; ab.innerHTML='<span class="ab-icon">🔊</span><span class="ab-lbl">écouter</span>'; }
+  speechSynthesis.cancel();
+  updatePct();
+}
+
+// ── AUDIO ──
+function speakHeb(){
+  if(!curQ) return;
+  const btn=document.getElementById('audio-btn');
+  if(speechSynthesis.speaking){ speechSynthesis.cancel(); btn.className='audio-btn'; btn.innerHTML='<span class="ab-icon">🔊</span><span class="ab-lbl">écouter</span>'; return; }
+  const utt=new SpeechSynthesisUtterance(curQ.heb);
+  utt.lang='he-IL'; utt.rate=0.88; utt.pitch=1;
+  // Pick best Hebrew voice if available
+  const voices=speechSynthesis.getVoices();
+  const hv=voices.find(v=>v.lang==='he-IL')||voices.find(v=>v.lang.startsWith('he'));
+  if(hv) utt.voice=hv;
+  btn.className='audio-btn playing';
+  btn.innerHTML='<span class="ab-icon">⏹</span><span class="ab-lbl">arrêter</span>';
+  utt.onend=()=>{ btn.className='audio-btn'; btn.innerHTML='<span class="ab-icon">🔊</span><span class="ab-lbl">écouter</span>'; };
+  utt.onerror=()=>{ btn.className='audio-btn'; btn.innerHTML='<span class="ab-icon">🔊</span><span class="ab-lbl">écouter</span>'; };
+  speechSynthesis.speak(utt);
+}
+
+function answer(u){
+  if(answering||!curQ) return;
+  answering=true;
+  document.getElementById('btn-f').disabled=true;
+  document.getElementById('btn-t').disabled=true;
+  const ok=(u===curQ.answer);
+  score+=ok?1:0; total+=1; streak=ok?streak+1:0; maxStreak=Math.max(maxStreak,streak);
+  hist.push({...curQ,userAnswer:u,correct:ok});
+  updatePct();
+  const card=document.getElementById('q-card'); card.classList.add(ok?'correct':'wrong');
+  if(!ok) document.getElementById('fr-w').classList.add('wrong-c');
+  const fb=document.getElementById('feedback');
+  fb.style.display='block'; fb.className='feedback '+(ok?'correct':'wrong');
+  fb.innerHTML=ok?'✓ נָכוֹן ! Correct !':`✗ לֹא נָכוֹן · Traduction correcte : <b>${curQ.correctFr}</b>`;
+  document.getElementById('prog-fill').style.width=(total/ROUND*100)+'%';
+  setTimeout(()=>nextQ(),1700);
+}
+
+function updatePct(){
+  const pct=total>0?Math.round(score/total*100):0;
+  const el=document.getElementById('live-pct');
+  el.textContent=total>0?pct+'%':'—';
+  el.style.color=pct>=70?'#2e7d32':pct>=50?'#e65100':'#c62828';
+}
+
+function endGame(){
+  const pct=total>0?Math.round(score/total*100):0;
+  gameHist.push({date:new Date().toISOString(),pct});
+  if(gameHist.length>50) gameHist=gameHist.slice(-50);
+  saveHist();
+  screen('s-result');
+  document.getElementById('r-emoji').textContent=pct>=85?'🏆':pct>=65?'⭐':'💪';
+  document.getElementById('r-title').textContent=pct>=85?'מְצוּיָן ! Excellent !':pct>=65?'טוֹב מְאוֹד ! Très bien !':'הַמְשֵׁךְ לְהִתְאַמֵּן !';
+  document.getElementById('r-score').textContent=score;
+  document.getElementById('r-tot').textContent=total;
+  document.getElementById('r-pct').textContent=pct+'%';
+  document.getElementById('r-streak').textContent=maxStreak;
+  document.getElementById('r-err').textContent=total-score;
+  document.getElementById('r-games').textContent=gameHist.length;
+  const mistakes=hist.filter(h=>!h.correct);
+  const box=document.getElementById('mistakes-box');
+  if(mistakes.length>0){
+    box.style.display='block';
+    document.getElementById('mistakes-list').innerHTML=mistakes.slice(0,10).map(m=>
+      `<div class="mistake-row"><span class="m-heb">${m.heb}</span><span class="m-arr">→</span><span class="m-fr">${m.correctFr}</span></div>`
+    ).join('');
+  } else { box.style.display='none'; }
+  setTimeout(()=>drawChart('chart-res',null),80);
+}
+
+// Chart
+function drawChart(cid, emptyId){
+  const canvas=document.getElementById(cid);
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const data=gameHist;
+  if(!data||data.length===0){
+    canvas.style.display='none';
+    if(emptyId) document.getElementById(emptyId).style.display='block';
+    return;
+  }
+  if(emptyId) document.getElementById(emptyId).style.display='none';
+  canvas.style.display='block';
+  const W=canvas.parentElement.clientWidth-8, H=parseInt(canvas.getAttribute('height'))||150;
+  canvas.width=W; canvas.height=H;
+  const pad={t:16,r:20,b:30,l:36};
+  const gW=W-pad.l-pad.r, gH=H-pad.t-pad.b;
+  ctx.clearRect(0,0,W,H);
+  // Grid
+  [0,25,50,75,100].forEach(v=>{
+    const y=pad.t+gH*(1-v/100);
+    ctx.strokeStyle='rgba(201,149,42,.13)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+gW,y); ctx.stroke();
+    ctx.fillStyle='#bbb'; ctx.font='11px Crimson Pro,Georgia,serif';
+    ctx.textAlign='right'; ctx.fillText(v+'%',pad.l-5,y+4);
+  });
+  const pts=data.slice(-20);
+  if(pts.length===1){
+    const x=pad.l+gW/2, y=pad.t+gH*(1-pts[0].pct/100);
+    ctx.beginPath(); ctx.arc(x,y,6,0,Math.PI*2);
+    ctx.fillStyle='#1e5fa8'; ctx.fill(); return;
+  }
+  // Fill
+  const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+gH);
+  grad.addColorStop(0,'rgba(30,95,168,.22)'); grad.addColorStop(1,'rgba(30,95,168,.02)');
+  ctx.beginPath();
+  pts.forEach((d,i)=>{
+    const x=pad.l+i/(pts.length-1)*gW, y=pad.t+gH*(1-d.pct/100);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.lineTo(pad.l+gW,pad.t+gH); ctx.lineTo(pad.l,pad.t+gH); ctx.closePath();
+  ctx.fillStyle=grad; ctx.fill();
+  // Line
+  ctx.beginPath(); ctx.strokeStyle='#1e5fa8'; ctx.lineWidth=2.5; ctx.lineJoin='round';
+  pts.forEach((d,i)=>{
+    const x=pad.l+i/(pts.length-1)*gW, y=pad.t+gH*(1-d.pct/100);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  // Dots
+  pts.forEach((d,i)=>{
+    const x=pad.l+i/(pts.length-1)*gW, y=pad.t+gH*(1-d.pct/100);
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle='#1e5fa8'; ctx.lineWidth=2; ctx.stroke();
+    if(i===pts.length-1){ ctx.fillStyle='#1e5fa8'; ctx.font='bold 12px serif'; ctx.textAlign='center'; ctx.fillText(d.pct+'%',x,y-10); }
+  });
+}
+
+buildGrid();
+drawChart('chart-home','chart-empty');
+
+// PWA Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+</script>
+</body>
+</html>

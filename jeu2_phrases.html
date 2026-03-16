@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תַּרְגּוּם מִשְׁפָּטִים · Vrai/Faux Phrases</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="עברית">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#c9952a">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@400;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fdf8f0;--parchment:#ede8d8;--ink:#1a1408;--ink2:#4a3f28;--gold:#c9952a;--blue:#1e5fa8;--blue2:#4a90d9;--green:#2e7d32;--red:#c62828;--orange:#e65100}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Crimson Pro',Georgia,serif;background:var(--cream);min-height:100vh;color:var(--ink);overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 12% 12%,rgba(201,149,42,.07) 0%,transparent 55%),radial-gradient(ellipse at 88% 88%,rgba(30,95,168,.06) 0%,transparent 55%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(180,160,100,.07) 28px,rgba(180,160,100,.07) 29px);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:24px 18px 60px}
+
+.logo-heb{font-family:'Noto Serif Hebrew',serif;font-size:44px;font-weight:900;color:var(--ink);direction:rtl;text-align:center;line-height:1.2;text-shadow:2px 2px 0 rgba(201,149,42,.15)}
+.logo-fr{font-size:18px;font-weight:600;color:var(--ink2);text-align:center;margin-top:5px}
+.ornament{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0;color:var(--gold);opacity:.5}
+.ornament::before,.ornament::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+.card{background:rgba(255,251,240,.96);border-radius:18px;padding:26px 24px;box-shadow:0 2px 0 rgba(201,149,42,.2),0 8px 32px rgba(0,0,0,.09),inset 0 1px 0 rgba(255,255,255,.9);border:1px solid rgba(201,149,42,.18);margin-bottom:18px}
+.card h3{font-size:16px;font-weight:700;color:var(--ink2);margin-bottom:14px}
+
+.levels-list{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.level-item{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:10px;background:var(--parchment);border:1px solid rgba(201,149,42,.15);font-size:14px;color:var(--ink2)}
+.lv-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+.start-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--blue),#0d3d73);color:#fff;border:none;border-radius:14px;font-size:18px;font-weight:700;cursor:pointer;font-family:'Crimson Pro',serif;box-shadow:0 4px 20px rgba(30,95,168,.4);transition:transform .15s;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px}
+.start-btn:hover{transform:translateY(-2px)}
+.rules{background:rgba(201,149,42,.06);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:13px 16px;font-size:14px;color:var(--ink2);line-height:1.75}
+.rules b{color:var(--ink)}
+
+/* GAME */
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px;flex-wrap:wrap}
+.title-heb{font-family:'Noto Serif Hebrew',serif;font-size:22px;font-weight:900;color:var(--ink);direction:rtl}
+.title-fr{font-size:13px;color:var(--ink2);font-style:italic;margin-top:2px}
+.score-pill{background:rgba(255,251,240,.95);border-radius:14px;padding:8px 16px;border:1px solid rgba(201,149,42,.25);box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:center;min-width:80px}
+.score-pct{font-size:24px;font-weight:700;color:var(--blue);display:block;line-height:1}
+.score-lbl{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.5px}
+
+.prog-wrap{width:100%;height:6px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--blue2));border-radius:3px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+
+.lv-badge{display:inline-block;border-radius:20px;padding:4px 16px;font-size:12px;font-weight:700;color:#fff;margin-bottom:14px;letter-spacing:.4px;text-transform:uppercase}
+
+.q-card{background:rgba(255,251,240,.97);border-radius:22px;padding:30px 26px 24px;border:2px solid rgba(201,149,42,.18);box-shadow:0 8px 36px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9);margin-bottom:20px;transition:background .3s,border-color .3s;animation:cardIn .38s cubic-bezier(.22,1,.36,1)}
+.q-card.correct{background:#edf7ee;border-color:#4caf50}
+.q-card.wrong{background:#fdeaea;border-color:#ef5350}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+
+.q-num{font-size:12px;color:#bbb;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.heb-sent{font-family:'Noto Serif Hebrew',serif;font-size:20px;font-weight:700;color:var(--ink);direction:rtl;line-height:1.75;text-align:right;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(201,149,42,.18)}
+.trans-lbl{font-size:11px;color:#bbb;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.fr-proposed{font-size:18px;font-style:italic;font-weight:600;color:var(--ink);line-height:1.55;padding:13px 16px;background:rgba(201,149,42,.06);border-radius:12px;border-left:3px solid var(--gold);transition:color .3s}
+.fr-proposed.wrong-c{color:var(--red)}
+
+.feedback{margin-top:16px;font-size:15px;font-weight:600;animation:fadeUp .3s ease;display:none;line-height:1.6}
+.feedback.correct{color:var(--green)}
+.feedback.wrong{color:var(--red)}
+.correct-trans{margin-top:10px;font-size:14px;font-style:italic;color:var(--green);line-height:1.6;padding:10px 14px;background:rgba(46,125,50,.07);border-radius:10px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.btn-row{display:flex;gap:14px;width:100%;margin-bottom:14px}
+.ans-btn{flex:1;padding:18px 10px;border:none;border-radius:16px;cursor:pointer;font-family:'Crimson Pro',serif;font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .2s;box-shadow:0 4px 16px rgba(0,0,0,.13)}
+.ans-btn .icon{font-size:28px;line-height:1}
+.ans-btn .hlbl{font-family:'Noto Serif Hebrew',serif;font-size:13px;opacity:.82;direction:rtl}
+.ans-btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 7px 20px rgba(0,0,0,.18)}
+.ans-btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn-false{background:linear-gradient(145deg,#ef5350,#b71c1c);color:#fff}
+.btn-true{background:linear-gradient(145deg,#43a047,#1b5e20);color:#fff}
+.quit-btn{background:transparent;border:1px solid rgba(0,0,0,.1);color:#aaa;cursor:pointer;font-family:'Crimson Pro',serif;font-size:13px;padding:8px 20px;border-radius:8px;transition:all .2s;display:block;margin:8px auto 0}
+.quit-btn:hover{color:var(--ink2)}
+
+/* RESULT */
+.res-card{background:rgba(255,251,240,.97);border-radius:24px;padding:34px 26px;box-shadow:0 12px 48px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.9);border:1px solid rgba(201,149,42,.2);text-align:center;margin-bottom:20px}
+.res-emoji{font-size:64px;margin-bottom:8px;line-height:1}
+.res-title{font-family:'Noto Serif Hebrew',serif;font-size:22px;font-weight:700;direction:rtl;margin-bottom:20px;line-height:1.4}
+.score-wrap{display:flex;align-items:baseline;justify-content:center;gap:4px;margin-bottom:8px}
+.s-big{font-size:72px;font-weight:700;color:var(--blue);line-height:1}
+.s-slash{font-size:40px;color:#ccc}.s-tot{font-size:40px;color:#aaa}
+.pct-badge{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--blue2));color:#fff;border-radius:22px;padding:5px 22px;font-size:19px;font-weight:700;margin-bottom:22px;box-shadow:0 3px 10px rgba(201,149,42,.28)}
+.res-stats{display:flex;gap:12px;justify-content:center;margin-bottom:22px;flex-wrap:wrap}
+.r-stat{background:var(--parchment);border-radius:12px;padding:10px 18px;font-size:14px;color:var(--ink2);display:flex;flex-direction:column;gap:4px;border:1px solid rgba(201,149,42,.15)}
+.r-stat strong{color:var(--ink);font-size:18px}
+.mistakes-box{background:rgba(230,81,0,.05);border-radius:14px;padding:18px;margin-bottom:20px;border:1px solid rgba(230,81,0,.15);text-align:left;max-height:280px;overflow-y:auto}
+.mistakes-title{font-size:15px;font-weight:700;color:var(--orange);margin-bottom:12px}
+.m-item{padding:10px 0;border-bottom:1px solid rgba(230,81,0,.1);font-size:14px}
+.m-item:last-child{border-bottom:none}
+.m-heb{font-family:'Noto Serif Hebrew',serif;font-weight:700;direction:rtl;color:var(--ink);display:block;font-size:15px;margin-bottom:4px;text-align:right;line-height:1.6}
+.m-wrong{color:var(--red);font-style:italic;display:block;margin-bottom:3px}
+.m-right{color:var(--green);font-style:italic;font-weight:600;display:block}
+.m-lbl{font-size:11px;color:#bbb;text-transform:uppercase;letter-spacing:.5px}
+.res-btns{display:flex;gap:12px}
+.replay-btn{flex:1;padding:15px;background:linear-gradient(135deg,var(--blue),#0d3d73);color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;font-family:'Crimson Pro',serif;box-shadow:0 4px 16px rgba(30,95,168,.32);transition:transform .15s}
+.replay-btn:hover{transform:translateY(-2px)}
+.home-btn{flex:1;padding:15px;background:var(--parchment);color:var(--ink2);border:1px solid rgba(201,149,42,.25);border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;font-family:'Crimson Pro',serif;transition:transform .15s}
+.home-btn:hover{transform:translateY(-2px)}
+.chart-card{background:rgba(255,251,240,.97);border-radius:18px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.08);border:1px solid rgba(201,149,42,.18);margin-bottom:18px}
+.chart-title{font-size:15px;font-weight:700;color:var(--ink2);margin-bottom:14px}
+.chart-empty{font-size:14px;color:#bbb;text-align:center;padding:22px 0;font-style:italic}
+.screen{display:none}.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}.fade-in{animation:fadeIn .4s ease}
+.mistakes-box::-webkit-scrollbar{width:5px}.mistakes-box::-webkit-scrollbar-thumb{background:rgba(201,149,42,.3);border-radius:3px}
+
+/* ── AUDIO BUTTON ── */
+.audio-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(201,149,42,.12);border:1.5px solid rgba(201,149,42,.35);
+  color:var(--gold);border-radius:20px;padding:5px 14px;
+  cursor:pointer;font-family:'Crimson Pro',serif;font-size:13px;font-weight:600;
+  transition:all .2s;margin-bottom:14px;
+  box-shadow:0 2px 6px rgba(201,149,42,.15);
+}
+.audio-btn:hover{background:rgba(201,149,42,.22);border-color:var(--gold);transform:translateY(-1px)}
+.audio-btn.playing{background:rgba(30,95,168,.12);border-color:var(--blue);color:var(--blue)}
+.audio-btn .ab-icon{font-size:16px;line-height:1}
+.audio-btn .ab-lbl{font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<div id="s-home" class="screen active fade-in">
+  <div style="text-align:center;margin-bottom:26px">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#bbb;text-decoration:none;margin-bottom:18px;font-family:'Crimson Pro',serif;transition:color .2s" onmouseover="this.style.color='#4a3f28'" onmouseout="this.style.color='#bbb'">‹ Accueil</a>
+    <div class="logo-heb">תַּרְגּוּם מִשְׁפָּטִים</div>
+    <div class="logo-fr">Traduction de phrases · Vrai / Faux</div>
+    <div class="ornament">✦</div>
+  </div>
+  <div class="card">
+    <h3>📖 Textes par niveaux — אוצר מילים לפי רמות</h3>
+    <div class="levels-list" id="levels-list"></div>
+    <button class="start-btn" onclick="startGame()">▶ Commencer · הַתְחֵל</button>
+    <div class="rules">
+      <b>Comment jouer :</b> Une phrase hébraïque (sans nikoud) apparaît avec une traduction française proposée.
+      <b>✓ VRAI</b> si la traduction est correcte, <b>✗ FAUX</b> si elle est inexacte.
+      En cas d'erreur, la bonne traduction s'affiche. Le score % est mémorisé et tracé sur le graphique.
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">📈 Progression des parties</div>
+    <canvas id="chart-home" height="150"></canvas>
+    <div class="chart-empty" id="chart-empty">Aucune partie jouée encore.</div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="s-game" class="screen">
+  <div class="header">
+    <div><div class="title-heb">תַּרְגּוּם</div><div class="title-fr">Phrases Vrai/Faux</div></div>
+    <div class="score-pill"><span class="score-pct" id="live-pct">—</span><span class="score-lbl">Score %</span></div>
+  </div>
+  <div class="prog-wrap"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="lv-badge" id="lv-badge">—</div>
+  <div class="q-card" id="q-card">
+    <div class="q-num" id="q-num">Question 1 / 20</div>
+    <div class="heb-sent" id="heb-sent">—</div>
+    <button class="audio-btn" id="audio-btn" onclick="speakHeb()">
+      <span class="ab-icon">🔊</span><span class="ab-lbl">écouter</span>
+    </button>
+    <div class="trans-lbl">Traduction proposée :</div>
+    <div class="fr-proposed" id="fr-prop">—</div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+  <div class="btn-row">
+    <button class="ans-btn btn-false" id="btn-f" onclick="answer(false)"><span class="icon">✗</span><span>FAUX</span><span class="hlbl">שֶׁקֶר</span></button>
+    <button class="ans-btn btn-true"  id="btn-t" onclick="answer(true)"> <span class="icon">✓</span><span>VRAI</span><span class="hlbl">אֱמֶת</span></button>
+  </div>
+  <button class="quit-btn" onclick="goHome()">← Quitter</button>
+</div>
+
+<!-- RESULT -->
+<div id="s-result" class="screen fade-in">
+  <div class="res-card">
+    <div class="res-emoji" id="r-emoji">🏆</div>
+    <div class="res-title" id="r-title">מְצוּיָן !</div>
+    <div class="score-wrap"><span class="s-big" id="r-score">0</span><span class="s-slash">/</span><span class="s-tot" id="r-tot">0</span></div>
+    <div class="pct-badge" id="r-pct">0%</div>
+    <div class="res-stats">
+      <div class="r-stat"><span>🔥 Meilleure série</span><strong id="r-streak">0</strong></div>
+      <div class="r-stat"><span>❌ Erreurs</span><strong id="r-err">0</strong></div>
+      <div class="r-stat"><span>📊 Parties</span><strong id="r-games">0</strong></div>
+    </div>
+    <div class="mistakes-box" id="mistakes-box" style="display:none">
+      <div class="mistakes-title">📖 Phrases à retravailler :</div>
+      <div id="mistakes-list"></div>
+    </div>
+    <div style="margin-bottom:20px">
+      <div class="chart-title" style="font-size:14px;margin-bottom:10px">📈 Ta progression</div>
+      <canvas id="chart-res" height="110"></canvas>
+    </div>
+    <div class="res-btns">
+      <button class="replay-btn" onclick="startGame()">🔄 Rejouer</button>
+      <button class="home-btn" onclick="goHome()">🏠 Accueil</button>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+const LEVELS = [
+  {id:"A1",   label:"A1 – מַתְחִילִים",    fr:"Débutants",        color:"#388e3c"},
+  {id:"A1A2", label:"A1/A2 – מַעֲבָר",    fr:"Transition",       color:"#689f38"},
+  {id:"A2",   label:"A2 – בְּסִיסִית",     fr:"Élémentaire",      color:"#f9a825"},
+  {id:"A2B1", label:"A2/B1 – מַעֲבָר",    fr:"Transition",       color:"#fb8c00"},
+  {id:"B1",   label:"B1 – בֵּינוֹנִית",    fr:"Intermédiaire",    color:"#e53935"},
+  {id:"B1B2", label:"B1/B2 – בֵּינוֹנִי גָּבוֹהַּ",fr:"Intermédiaire supérieur",color:"#8e24aa"},
+  {id:"B2C1", label:"B2/C1 – גָּבוֹהַּ",  fr:"Avancé",           color:"#1565c0"},
+  {id:"C1",   label:"C1 – מְתַקְדֶּמֶת",  fr:"Très avancé",      color:"#00838f"},
+  {id:"C1C2", label:"C1/C2 – מְתַקְדֵּם מְאוֹד",fr:"Très avancé+",color:"#4e342e"},
+  {id:"C2",   label:"C2 – שׁוֹטְפוּת",   fr:"Académique",       color:"#37474f"},
+  {id:"PROV", label:"📜 פִּתְגָּמִים",    fr:"Proverbes & dictons",color:"#5d4037"},
+];
+
+// Phrases extraites des textes + traductions correctes + fausses plausibles
+const SENTENCES = [
+  // A1
+  {heb:"בבית של יעל יש חדר קטן וסדר יום פשוט.",
+   correct:"Dans la maison de Yael il y a une petite pièce et un programme quotidien simple.",
+   wrong:"Yael vit dans un grand appartement avec une routine très chargée.", lv:"A1"},
+  {heb:"בכל בוקר היא קמה, פותחת את החלון ורואה את הרחוב השקט.",
+   correct:"Chaque matin elle se lève, ouvre la fenêtre et voit la rue calme.",
+   wrong:"Chaque soir elle ferme la fenêtre et écoute le bruit animé de la rue.", lv:"A1"},
+  {heb:"היא הולכת לשולחן, אוכלת לחם ושותה מים.",
+   correct:"Elle va à la table, mange du pain et boit de l'eau.",
+   wrong:"Elle s'assoit sur une chaise, boit du café et lit un livre.", lv:"A1"},
+  {heb:"בערב, אחרי העבודה של אמא ואבא, כל המשפחה יושבת ליד השולחן.",
+   correct:"Le soir, après le travail de maman et papa, toute la famille s'assoit autour de la table.",
+   wrong:"Le matin, avant l'école, la famille se retrouve dans le salon pour regarder la télévision.", lv:"A1"},
+  // A1/A2
+  {heb:"היום מזג האוויר קרוב למושלם, ויש תחושה של חופש באוויר.",
+   correct:"Aujourd'hui la météo est presque parfaite, et il y a une sensation de liberté dans l'air.",
+   wrong:"Aujourd'hui il fait très mauvais temps, et on ressent une atmosphère lourde et oppressante.", lv:"A1A2"},
+  {heb:"לפעמים המקום רועש ויקר, אבל היום הכול רגוע וזול יחסית.",
+   correct:"Parfois l'endroit est bruyant et cher, mais aujourd'hui tout est calme et relativement bon marché.",
+   wrong:"L'endroit est toujours calme et accessible, surtout pendant les fêtes et les week-ends.", lv:"A1A2"},
+  {heb:"לרון יש תחושה טובה – הוא מרגיש שהוא לומד משהו חדש.",
+   correct:"Ron a une bonne sensation – il sent qu'il apprend quelque chose de nouveau.",
+   wrong:"Ron est déçu car il n'a rien appris de nouveau lors de cette journée.", lv:"A1A2"},
+  // A2
+  {heb:"מיקה מתכוננת למסיבה גדולה שאחותה מארגנת.",
+   correct:"Mika se prépare pour une grande fête que sa sœur organise.",
+   wrong:"Mika organise elle-même une petite réunion pour ses collègues de travail.", lv:"A2"},
+  {heb:"החוויה כל כך מרגשת, והיא מרגישה שהביקור הזה חשוב לה מאוד.",
+   correct:"L'expérience est tellement émouvante, et elle sent que cette visite lui est très importante.",
+   wrong:"L'expérience est décevante, et elle regrette d'avoir fait le déplacement.", lv:"A2"},
+  {heb:"היא יודעת שבסוף היום תהיה לה מזכרת נהדרת.",
+   correct:"Elle sait qu'à la fin de la journée elle aura un merveilleux souvenir.",
+   wrong:"Elle espère que la journée se terminera rapidement pour rentrer chez elle se reposer.", lv:"A2"},
+  // A2/B1
+  {heb:"תומר התחיל עבודה חדשה שבה יש לו הרבה אחריות ותפקיד מרכזי.",
+   correct:"Tomer a commencé un nouveau travail dans lequel il a beaucoup de responsabilités et un rôle central.",
+   wrong:"Tomer a quitté son ancien emploi car il n'avait aucune responsabilité ni rôle clair.", lv:"A2B1"},
+  {heb:"כשמשהו לא ברור לו, הוא מגיב בשקט ושואל שאלות מתאימות.",
+   correct:"Quand quelque chose n'est pas clair pour lui, il réagit calmement et pose des questions appropriées.",
+   wrong:"Quand quelque chose n'est pas clair, il préfère éviter de poser des questions et cherche seul.", lv:"A2B1"},
+  {heb:"למרות הקשיים, הוא מרגיש שהוא גדל בכל תחום חדש שהוא מגלה.",
+   correct:"Malgré les difficultés, il sent qu'il grandit dans chaque nouveau domaine qu'il découvre.",
+   wrong:"En raison des difficultés, il envisage d'abandonner et de chercher un poste plus simple.", lv:"A2B1"},
+  // B1
+  {heb:"המורה הציג מחקר מרתק על התנהגות של אנשים.",
+   correct:"L'enseignant a présenté une recherche fascinante sur le comportement humain.",
+   wrong:"L'enseignant a critiqué une étude ennuyeuse sur les habitudes alimentaires des élèves.", lv:"B1"},
+  {heb:"תופעות חברתיות מושפעות ממערכת רחבה של גורמים: כלכלה, תקשורת, יחסים בין אנשים ועוד.",
+   correct:"Les phénomènes sociaux sont influencés par un large système de facteurs : économie, communication, relations entre les gens et plus encore.",
+   wrong:"Les comportements individuels ne dépendent que de facteurs personnels et n'ont aucun lien avec l'économie ou les médias.", lv:"B1"},
+  {heb:"כל תלמיד היה צריך לנתח מידע, לבדוק את האיכות והכמות של הנתונים, ולהגיע למסקנה.",
+   correct:"Chaque élève devait analyser des informations, vérifier la qualité et la quantité des données, et arriver à une conclusion.",
+   wrong:"Les élèves pouvaient ignorer les données et formuler leurs conclusions uniquement sur la base de leurs intuitions.", lv:"B1"},
+  // B1/B2
+  {heb:"עדי עובדת בארגון גדול שעובר תהליך קבלת החלטות חדש.",
+   correct:"Adi travaille dans une grande organisation qui traverse un nouveau processus de prise de décision.",
+   wrong:"Adi a fondé une petite startup spécialisée dans le développement de logiciels de gestion.", lv:"B1B2"},
+  {heb:"במהלך העבודה היא מגלה כי השגרה שהייתה קיימת כבר שנים אינה יעילה.",
+   correct:"Au cours du travail elle découvre que la routine qui existait depuis des années n'est pas efficace.",
+   wrong:"Au fil du temps elle constate que les anciennes méthodes sont les plus efficaces et méritent d'être préservées.", lv:"B1B2"},
+  {heb:"הם מציגים תחזית שמראה התקדמות ברורה.",
+   correct:"Ils présentent une prévision qui montre une progression claire.",
+   wrong:"Ils publient un bilan qui révèle une stagnation préoccupante des résultats.", lv:"B1B2"},
+  {heb:"עדי מרגישה שהעבודה החדשה מאפשרת לה להשתמש בשיקול דעת ובתצפיות שביצעה במשך זמן רב.",
+   correct:"Adi sent que le nouveau travail lui permet d'utiliser son jugement et les observations qu'elle a faites pendant longtemps.",
+   wrong:"Adi regrette que le nouveau travail ne lui permette pas d'utiliser ses compétences accumulées au fil des années.", lv:"B1B2"},
+  // B2/C1
+  {heb:"צוות העובדים הציג מיומנות מרשימה בניהול המשימות.",
+   correct:"L'équipe des employés a démontré une compétence impressionnante dans la gestion des tâches.",
+   wrong:"L'équipe a montré de graves lacunes dans sa capacité à gérer les projets assignés.", lv:"B2C1"},
+  {heb:"הדינמיקה בין חברי הצוות הייתה תנועה משתנה: לפעמים מהירה ואינטנסיבית, לפעמים איטית ומעמיקה.",
+   correct:"La dynamique entre les membres de l'équipe était un mouvement variable : parfois rapide et intense, parfois lent et approfondi.",
+   wrong:"La dynamique entre les membres de l'équipe était toujours uniforme et prévisible, sans variations notables.", lv:"B2C1"},
+  {heb:"תהליך הייעול שהוטמע הציג תוצאות ברורות: עלייה במסוגלות הקבוצתית ובשאיפה להמשיך ולפתח פרויקטים דומים.",
+   correct:"Le processus d'optimisation mis en place a présenté des résultats clairs : une hausse de la capacité collective et de l'aspiration à continuer à développer des projets similaires.",
+   wrong:"Le processus d'optimisation a échoué et a provoqué une baisse significative de la motivation au sein de l'équipe.", lv:"B2C1"},
+  // C1
+  {heb:"מחקר חדש בחן את המורכבות של תופעות חברתיות במרחב הציבורי.",
+   correct:"Une nouvelle recherche a examiné la complexité des phénomènes sociaux dans l'espace public.",
+   wrong:"Une étude récente a conclu que les phénomènes sociaux dans l'espace public sont simples et faciles à expliquer.", lv:"C1"},
+  {heb:"החוקרים השתמשו בנימוק יסודי כדי להסביר מדוע התנהגויות מסוימות נוצרות דווקא בסביבות עירוניות.",
+   correct:"Les chercheurs ont utilisé un raisonnement fondamental pour expliquer pourquoi certains comportements se forment précisément dans des environnements urbains.",
+   wrong:"Les chercheurs ont refusé de donner une explication et ont suggéré que les comportements urbains sont aléatoires.", lv:"C1"},
+  {heb:"רק ניתוח מסודר יוכל לזהות אילו תהליכים הם רבי־שנים ואילו קורים רק בשל נסיבות זמניות.",
+   correct:"Seule une analyse ordonnée pourra identifier quels processus sont séculaires et lesquels se produisent uniquement en raison de circonstances temporaires.",
+   wrong:"Une simple observation superficielle suffit à distinguer les processus historiques des phénomènes passagers.", lv:"C1"},
+  // C1/C2
+  {heb:"העולם המחקרי מפוזר מדי בין שיטות, ולכן יש צורך בפירוק מושגי של מודלים ישנים.",
+   correct:"Le monde de la recherche est trop dispersé entre les méthodes, c'est pourquoi il est nécessaire de déconstruire conceptuellement les anciens modèles.",
+   wrong:"La communauté scientifique est parfaitement unifiée autour d'une seule méthodologie reconnue internationalement.", lv:"C1C2"},
+  {heb:"לאחר דיונים עמוקים ולעיתים אף רוויי הסלמה, החוקרים הציעו תיקון מעמיק.",
+   correct:"Après des discussions profondes et parfois même chargées d'escalade, les chercheurs ont proposé une correction approfondie.",
+   wrong:"Après un consensus rapide et sans tensions, les chercheurs ont adopté les conclusions sans modification.", lv:"C1C2"},
+  {heb:"רק כך ניתן לפתח חוסן מחקרי שיאפשר להבין תופעות חברתיות, כלכליות ותרבותיות בצורה רחבה.",
+   correct:"C'est seulement ainsi qu'on peut développer une résilience de recherche qui permettra de comprendre les phénomènes sociaux, économiques et culturels de manière large.",
+   wrong:"Il est impossible de développer une méthodologie unique capable d'englober tous les types de phénomènes sociaux.", lv:"C1C2"},
+  // C2
+  {heb:"החוקרים ביצעו חשיבה על חשיבה — הרהור־על — כדי לבחון לא רק מה הם יודעים, אלא כיצד הם יודעים זאת.",
+   correct:"Les chercheurs ont pratiqué une pensée sur la pensée — méta-réflexion — pour examiner non seulement ce qu'ils savent, mais comment ils le savent.",
+   wrong:"Les chercheurs se sont concentrés uniquement sur les faits observables, rejetant toute forme d'introspection méthodologique.", lv:"C2"},
+  {heb:"הם יצרו הכללה רחבה אך שמרו על תיחום מושגי ברור.",
+   correct:"Ils ont créé une large généralisation tout en maintenant une délimitation conceptuelle claire.",
+   wrong:"Ils ont renoncé à toute généralisation pour se concentrer sur des cas particuliers isolés.", lv:"C2"},
+  {heb:"בסיום העבודה הוצגה סקירת־על המקיפה שנים רבות של מחקר, ומציעה כיווני התפתחות חדשים לשיח האקדמי.",
+   correct:"À la fin du travail a été présentée une méta-analyse couvrant de nombreuses années de recherche et proposant de nouvelles directions de développement pour le discours académique.",
+   wrong:"En conclusion, les chercheurs ont décidé d'abandonner leurs travaux antérieurs et de repartir de zéro dans une direction totalement différente.", lv:"C2"},
+  // Proverbes
+  {heb:"אין חדש תחת השמש",
+   correct:"Il n'y a rien de nouveau sous le soleil.",
+   wrong:"Chaque jour apporte quelque chose de nouveau et d'inattendu.", lv:"PROV"},
+  {heb:"סוף מעשה במחשבה תחילה",
+   correct:"La fin de l'acte est dans la pensée initiale — planifier avant d'agir.",
+   wrong:"Il vaut mieux agir spontanément sans réfléchir trop longtemps à l'avance.", lv:"PROV"},
+  {heb:"מעז יצא מתוק",
+   correct:"Du fort sort la douceur — un bien peut sortir d'un mal.",
+   wrong:"La force et la douceur sont deux qualités opposées qui ne peuvent coexister.", lv:"PROV"},
+  {heb:"אין עשן בלי אש",
+   correct:"Il n'y a pas de fumée sans feu.",
+   wrong:"Les rumeurs se propagent même sans aucun fondement réel.", lv:"PROV"},
+  {heb:"חי בסרט",
+   correct:"Il vit dans un film — être déconnecté de la réalité.",
+   wrong:"Il est passionné de cinéma et consacre tout son temps libre aux films.", lv:"PROV"},
+  {heb:"הכלבים נובחים והשיירה עוברת",
+   correct:"Les chiens aboient et la caravane passe — ignorer les critiques et continuer.",
+   wrong:"Dans un village, les chiens gardent les maisons pendant que les marchands traversent.", lv:"PROV"},
+  {heb:"אין ארוחות חינם",
+   correct:"Il n'y a pas de repas gratuit — tout a un prix.",
+   wrong:"La générosité est la plus grande vertu et tout doit être partagé gratuitement.", lv:"PROV"},
+  {heb:"לשבור את הקרח",
+   correct:"Briser la glace — briser une situation embarrassante pour commencer une conversation.",
+   wrong:"Faire fondre la glace en hiver pour éviter les accidents de voiture.", lv:"PROV"},
+  {heb:"אור בקצה המנהרה",
+   correct:"La lumière au bout du tunnel — l'espoir d'une amélioration.",
+   wrong:"Un éclairage insuffisant dans les tunnels constitue un danger pour les conducteurs.", lv:"PROV"},
+  {heb:"יגעתי ומצאתי — תאמין",
+   correct:"J'ai peiné et j'ai trouvé — crois-le : l'effort mène au succès.",
+   wrong:"La chance et le hasard sont les seuls facteurs qui déterminent le succès d'une personne.", lv:"PROV"},
+];
+
+const ROUND=20, STORAGE="phraseRmot_hist";
+let queue=[],score=0,total=0,streak=0,maxStreak=0,curQ=null,hist=[],answering=false;
+let gameHist=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE))||[];}catch(e){return[];}})();
+function saveHist(){try{localStorage.setItem(STORAGE,JSON.stringify(gameHist));}catch(e){}}
+function lvMeta(id){return LEVELS.find(l=>l.id===id)||{label:"",fr:"",color:"#888"};}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function initHome(){
+  document.getElementById('levels-list').innerHTML=LEVELS.map(l=>{
+    const n=SENTENCES.filter(s=>s.lv===l.id).length;
+    return `<div class="level-item"><span class="lv-dot" style="background:${l.color}"></span><span><b>${l.label}</b> — <em style="color:#999">${l.fr}</em> · ${n} phrases</span></div>`;
+  }).join('');
+}
+
+function screen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function goHome(){screen('s-home');drawChart('chart-home','chart-empty');}
+
+function buildQueue(){
+  const pool=shuffle(SENTENCES).slice(0,ROUND);
+  return pool.map(s=>{
+    const isTrue=Math.random()>.45;
+    return {heb:s.heb,displayed:isTrue?s.correct:s.wrong,answer:isTrue,correct:s.correct,wrong:s.wrong,lv:s.lv};
+  });
+}
+
+function startGame(){
+  queue=buildQueue();
+  score=0;total=0;streak=0;maxStreak=0;hist=[];answering=false;
+  screen('s-game');nextQ();
+}
+
+function nextQ(){
+  answering=false;
+  if(total>=ROUND){endGame();return;}
+  curQ=queue[total];
+  const card=document.getElementById('q-card');
+  card.className='q-card';void card.offsetWidth;card.className='q-card';
+  document.getElementById('q-num').textContent=`Question ${total+1} / ${ROUND}`;
+  document.getElementById('heb-sent').textContent=curQ.heb;
+  const fp=document.getElementById('fr-prop');fp.textContent=curQ.displayed;fp.className='fr-proposed';
+  const fb=document.getElementById('feedback');fb.style.display='none';fb.className='feedback';
+  const m=lvMeta(curQ.lv);
+  const b=document.getElementById('lv-badge');b.textContent=m.label+' · '+m.fr;b.style.background=m.color;
+  document.getElementById('btn-f').disabled=false;document.getElementById('btn-t').disabled=false;
+  document.getElementById('prog-fill').style.width=(total/ROUND*100)+'%';
+  // reset audio button
+  const ab=document.getElementById('audio-btn');
+  if(ab){ ab.className='audio-btn'; ab.innerHTML='<span class="ab-icon">🔊</span><span class="ab-lbl">écouter</span>'; }
+  speechSynthesis.cancel();
+  updatePct();
+}
+
+// ── AUDIO ──
+function speakHeb(){
+  if(!curQ) return;
+  const btn=document.getElementById('audio-btn');
+  if(speechSynthesis.speaking){ speechSynthesis.cancel(); btn.className='audio-btn'; btn.innerHTML='<span class="ab-icon">🔊</span><span class="ab-lbl">écouter</span>'; return; }
+  const utt=new SpeechSynthesisUtterance(curQ.heb);
+  utt.lang='he-IL'; utt.rate=0.82; utt.pitch=1;
+  const voices=speechSynthesis.getVoices();
+  const hv=voices.find(v=>v.lang==='he-IL')||voices.find(v=>v.lang.startsWith('he'));
+  if(hv) utt.voice=hv;
+  btn.className='audio-btn playing';
+  btn.innerHTML='<span class="ab-icon">⏹</span><span class="ab-lbl">arrêter</span>';
+  utt.onend=()=>{ btn.className='audio-btn'; btn.innerHTML='<span class="ab-icon">🔊</span><span class="ab-lbl">écouter</span>'; };
+  utt.onerror=()=>{ btn.className='audio-btn'; btn.innerHTML='<span class="ab-icon">🔊</span><span class="ab-lbl">écouter</span>'; };
+  speechSynthesis.speak(utt);
+}
+
+function answer(u){
+  if(answering||!curQ)return;answering=true;
+  document.getElementById('btn-f').disabled=true;document.getElementById('btn-t').disabled=true;
+  const ok=(u===curQ.answer);
+  score+=ok?1:0;total+=1;streak=ok?streak+1:0;maxStreak=Math.max(maxStreak,streak);
+  hist.push({...curQ,userAnswer:u,correct:ok});
+  updatePct();
+  const card=document.getElementById('q-card');card.classList.add(ok?'correct':'wrong');
+  if(!ok)document.getElementById('fr-prop').classList.add('wrong-c');
+  const fb=document.getElementById('feedback');
+  fb.style.display='block';fb.className='feedback '+(ok?'correct':'wrong');
+  fb.innerHTML=ok?'✓ נָכוֹן ! Correct !':`✗ שֶׁקֶר · Traduction incorrecte.<div class="correct-trans">✓ Correcte : <b>${curQ.correct}</b></div>`;
+  document.getElementById('prog-fill').style.width=(total/ROUND*100)+'%';
+  setTimeout(()=>nextQ(),2500);
+}
+
+function updatePct(){
+  const pct=total>0?Math.round(score/total*100):0;
+  const el=document.getElementById('live-pct');
+  el.textContent=total>0?pct+'%':'—';
+  el.style.color=pct>=70?'#2e7d32':pct>=50?'#e65100':'#c62828';
+}
+
+function endGame(){
+  const pct=total>0?Math.round(score/total*100):0;
+  gameHist.push({date:new Date().toISOString(),pct});
+  if(gameHist.length>50)gameHist=gameHist.slice(-50);
+  saveHist();
+  screen('s-result');
+  document.getElementById('r-emoji').textContent=pct>=85?'🏆':pct>=65?'⭐':'💪';
+  document.getElementById('r-title').textContent=pct>=85?'מְצוּיָן ! Excellent !':pct>=65?'טוֹב מְאוֹד ! Très bien !':'הַמְשֵׁךְ לְהִתְאַמֵּן !';
+  document.getElementById('r-score').textContent=score;
+  document.getElementById('r-tot').textContent=total;
+  document.getElementById('r-pct').textContent=pct+'%';
+  document.getElementById('r-streak').textContent=maxStreak;
+  document.getElementById('r-err').textContent=total-score;
+  document.getElementById('r-games').textContent=gameHist.length;
+  const mistakes=hist.filter(h=>!h.correct);
+  const box=document.getElementById('mistakes-box');
+  if(mistakes.length>0){
+    box.style.display='block';
+    document.getElementById('mistakes-list').innerHTML=mistakes.map(m=>
+      `<div class="m-item">
+        <span class="m-heb">${m.heb}</span>
+        <span class="m-lbl">Proposé :</span><span class="m-wrong">✗ ${m.displayed}</span>
+        <span class="m-lbl">Correct :</span><span class="m-right">✓ ${m.correct}</span>
+      </div>`).join('');
+  } else{box.style.display='none';}
+  setTimeout(()=>drawChart('chart-res',null),80);
+}
+
+function drawChart(cid,emptyId){
+  const canvas=document.getElementById(cid);if(!canvas)return;
+  const ctx=canvas.getContext('2d'),data=gameHist;
+  if(!data||data.length===0){canvas.style.display='none';if(emptyId)document.getElementById(emptyId).style.display='block';return;}
+  if(emptyId)document.getElementById(emptyId).style.display='none';
+  canvas.style.display='block';
+  const W=canvas.parentElement.clientWidth-8,H=parseInt(canvas.getAttribute('height'))||150;
+  canvas.width=W;canvas.height=H;
+  const pad={t:16,r:20,b:30,l:36},gW=W-pad.l-pad.r,gH=H-pad.t-pad.b;
+  ctx.clearRect(0,0,W,H);
+  [0,25,50,75,100].forEach(v=>{
+    const y=pad.t+gH*(1-v/100);
+    ctx.strokeStyle='rgba(201,149,42,.13)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+gW,y);ctx.stroke();
+    ctx.fillStyle='#bbb';ctx.font='11px serif';ctx.textAlign='right';ctx.fillText(v+'%',pad.l-5,y+4);
+  });
+  const pts=data.slice(-20);
+  if(pts.length===1){const x=pad.l+gW/2,y=pad.t+gH*(1-pts[0].pct/100);ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle='#1e5fa8';ctx.fill();return;}
+  const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+gH);
+  grad.addColorStop(0,'rgba(30,95,168,.22)');grad.addColorStop(1,'rgba(30,95,168,.02)');
+  ctx.beginPath();
+  pts.forEach((d,i)=>{const x=pad.l+i/(pts.length-1)*gW,y=pad.t+gH*(1-d.pct/100);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.lineTo(pad.l+gW,pad.t+gH);ctx.lineTo(pad.l,pad.t+gH);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();ctx.strokeStyle='#1e5fa8';ctx.lineWidth=2.5;ctx.lineJoin='round';
+  pts.forEach((d,i)=>{const x=pad.l+i/(pts.length-1)*gW,y=pad.t+gH*(1-d.pct/100);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.stroke();
+  pts.forEach((d,i)=>{
+    const x=pad.l+i/(pts.length-1)*gW,y=pad.t+gH*(1-d.pct/100);
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#1e5fa8';ctx.lineWidth=2;ctx.stroke();
+    if(i===pts.length-1){ctx.fillStyle='#1e5fa8';ctx.font='bold 12px serif';ctx.textAlign='center';ctx.fillText(d.pct+'%',x,y-10);}
+  });
+}
+
+initHome();
+drawChart('chart-home','chart-empty');
+
+// PWA Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+</script>
+</body>
+</html>
